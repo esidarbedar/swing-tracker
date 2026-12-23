@@ -52,15 +52,18 @@ h1{font-size:26px;line-height:1.3;margin:0;font-weight:700;letter-spacing:0}
 .status{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}
 .dot.ok{background:var(--good)}.dot.err{background:var(--bad)}.dot.wait{background:var(--warn)}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 12px;font-size:13px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 16px;min-height:36px;font-size:13.5px;font-weight:600;transition:background-color .15s,border-color .15s}
 .btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.ghost{color:var(--muted);font-weight:400;padding:6px 12px}
 
-.bar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.bar{display:flex;flex-direction:column;gap:14px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.bar-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px}
 .field{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
-.field input,.field select{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink);width:120px;font-variant-numeric:tabular-nums}
-.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
-.seg button{border:0;background:transparent;padding:5px 16px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted)}
+.field input,.field select{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:38px;color:var(--ink);width:100%;font-variant-numeric:tabular-nums}
+.seg{align-self:flex-start;display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 22px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .grow{flex:1}
 
@@ -81,7 +84,10 @@ h1{font-size:26px;line-height:1.3;margin:0;font-weight:700;letter-spacing:0}
 
 .main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0}
+@media (min-width:861px){.main>section.panel{position:sticky;top:16px}}
+@media (max-width:600px){.search,.search input{width:100%}.seg{align-self:stretch}.seg button{flex:1}.pad{padding:16px}.bar-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.pad{padding:18px 20px}
 .panel h2{font-size:14px;font-weight:600;color:var(--muted);margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}
 .row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 16px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:start;align-items:center}
 .row:last-child{border-bottom:0}
@@ -114,11 +120,15 @@ h1{font-size:26px;line-height:1.3;margin:0;font-weight:700;letter-spacing:0}
 .tabs button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
 .sbody{padding:16px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
 @media (max-width:760px){.sbody{grid-template-columns:minmax(0,1fr)}}
-.sbody h4{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.sbody h4,.pad h4{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:14px;font-weight:700;color:var(--ink)}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:0 18px;font-size:14px;margin:0}
+.kv dt,.kv dd{padding:7px 0;border-bottom:1px dashed var(--line)}
+.kv dt:last-of-type,.kv dd:last-of-type{border-bottom:0}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;text-align:end}
+.kv dd:not(.t){white-space:nowrap}
+.kv dt{min-width:0}
 .kv dd.t{text-align:start}
 .summary{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .score{font-size:13px;color:var(--muted)}
@@ -134,21 +144,31 @@ table.t th{font-weight:600;color:var(--muted);text-align:start;font-size:12.5px;
 table.t td{padding:4px 0;border-top:1px solid var(--line)}
 table.t td:last-child,table.t th:last-child{text-align:end}
 .note{font-size:13px;color:var(--muted);line-height:1.8}
+.bul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.bul li{position:relative;padding-inline-start:20px;font-size:13px;line-height:1.85;color:var(--muted)}
+.bul li::before{content:"";position:absolute;inset-inline-start:3px;top:.78em;width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.75}
+.bul.ink li{color:var(--ink);font-size:14px}
+.callout{padding:12px 14px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);font-size:14px;line-height:1.9}
+.callout.s-bear{background:var(--bad-bg);border-color:transparent}
+.callout.s-bull{background:var(--good-bg);border-color:transparent}
+.stack{display:flex;flex-direction:column;gap:14px}
 .box{padding:10px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);font-size:13.5px}
 .box.warnb{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
 textarea.cp{width:100%;min-height:110px;direction:rtl;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink)}
-footer{font-size:12.5px;color:var(--muted);line-height:1.9}
+footer{padding:4px 4px 0}
+footer .bul li{font-size:12.5px}
 .skel{padding:28px 18px;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.dot.wait{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}}
+@media (max-width:600px){.kv{grid-template-columns:minmax(0,1fr)}.kv dt{border-bottom:0;padding-bottom:0;font-size:12.5px}.kv dd{text-align:start;padding-top:1px;white-space:normal}.kv dd:not(.t){font-weight:600}}
 </style>
 
 <div class="wrap" id="app">
   <header>
     <div>
       <h1>ردیاب ستاپ سوئینگ</h1>
-      <p class="sub">پرایس اکشن و تکنیکال روی کندل روزانه و ۴ ساعته · مناسب نگهداری چند روز تا چند هفته</p>
+      <p class="sub">پرایس اکشن و تکنیکال روی کندل روزانه و 4 ساعته · مناسب نگهداری چند روز تا چند هفته</p>
     </div>
-    <div class="status"><span class="dot wait" id="dot"></span><span id="stat">در حال اتصال به کانکتورها…</span><button class="btn" data-act="refresh" id="refresh" hidden>بروزرسانی</button></div>
+    <div class="status"><span class="dot wait" id="dot"></span><span id="stat">در حال اتصال به کانکتورها…</span><button class="btn primary" data-act="refresh" id="refresh" hidden>بروزرسانی</button><button class="btn ghost" data-act="digits" id="digits" aria-pressed="false">ارقام فارسی</button></div>
   </header>
 
   <div class="bar" role="group" aria-label="تنظیمات ریسک">
@@ -156,13 +176,14 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
       <button data-act="mode" data-v="spot" aria-pressed="true" id="m-spot">اسپات</button>
       <button data-act="mode" data-v="futures" aria-pressed="false" id="m-fut">فیوچرز</button>
     </div>
-    <label class="field" for="cap">سرمایه (USDT)<input id="cap" type="number" min="10" step="10" inputmode="decimal"></label>
-    <label class="field" for="risk">ریسک هر معامله (٪)<input id="risk" type="number" min="0.1" max="5" step="0.1" inputmode="decimal"></label>
-    <label class="field" for="lev" id="levf">سقف لوریج
-      <select id="lev"><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option></select></label>
-    <label class="field" for="cost">کارمزد و لغزش هر سمت (٪)<input id="cost" type="number" min="0" max="1" step="0.05" inputmode="decimal"></label>
-    <span class="grow"></span>
-    <span class="note" style="max-width:340px">حجم پوزیشن از فاصله‌ی ورود تا حد ضرر محاسبه می‌شود، نه از لوریج.</span>
+    <div class="bar-row">
+      <label class="field" for="cap">سرمایه (USDT)<input id="cap" type="number" min="10" step="10" inputmode="decimal"></label>
+      <label class="field" for="risk">ریسک هر معامله (%)<input id="risk" type="number" min="0.1" max="5" step="0.1" inputmode="decimal"></label>
+      <label class="field" for="lev" id="levf">سقف لوریج
+        <select id="lev"><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option></select></label>
+      <label class="field" for="cost">کارمزد و لغزش هر سمت (%)<input id="cost" type="number" min="0" max="1" step="0.05" inputmode="decimal"></label>
+    </div>
+    <p class="note" style="margin:0">حجم پوزیشن از فاصله‌ی ورود تا حد ضرر محاسبه می‌شود، نه از لوریج.</p>
   </div>
 
   <div class="watch"><span id="chips" style="display:contents"></span><span class="search"><input id="q" type="search" placeholder="جستجوی هر رمزارز (نام یا نماد)" autocomplete="off" aria-label="جستجوی رمزارز"><div class="results" id="res" hidden></div></span></div>
@@ -172,13 +193,18 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
     <section class="panel" aria-label="اسکنر">
       <h2 id="scanTitle">اسکنر</h2>
       <div id="scan"></div>
-      <div id="portfolio" class="box warnb" hidden style="margin-top:10px"></div>
+      <div id="portfolio" class="box warnb" hidden style="margin:12px"></div>
     </section>
     <section class="detail" id="detail" aria-live="polite"></section>
   </div>
 
   <footer>
-    این ابزار فقط داده‌ی بازار را می‌خواند و به حساب هیچ صرافی دسترسی ندارد. خروجی آن تحلیل مکانیکی بر پایه‌ی کندل‌های بسته‌شده است، نه توصیه‌ی مالی و نه تضمین سود. ستاپ‌ها را قبل از ورود روی چارت خودت تأیید کن و فاندینگ را در صرافی ببین. هزینه‌ی پیش‌فرض ۰٫۱۵٪ برای هر سمت (کارمزد به‌علاوه‌ی لغزش) در حجم و نسبت ریسک به ریوارد لحاظ شده است. کندل‌ها از OKX و قیمت‌های بلندمدت از CoinGecko خوانده می‌شوند.
+    <ul class="bul">
+      <li>این ابزار فقط داده‌ی بازار را می‌خواند و به حساب هیچ صرافی دسترسی ندارد.</li>
+      <li>خروجی، تحلیل مکانیکی بر پایه‌ی کندل‌های بسته‌شده است، نه توصیه‌ی مالی و نه تضمین سود. ستاپ‌ها را قبل از ورود روی چارت خودت تأیید کن.</li>
+      <li>هزینه‌ی پیش‌فرض 0.15% برای هر سمت (کارمزد به‌علاوه‌ی لغزش) در حجم و نسبت ریسک به ریوارد لحاظ شده است. فاندینگ را در صرافی هم ببین.</li>
+      <li>کندل‌ها از OKX و قیمت‌های بلندمدت از CoinGecko خوانده می‌شوند.</li>
+    </ul>
   </footer>
 </div>
 
@@ -592,8 +618,8 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
         score, parts: { trend: [sTrend, 25], location: [sLoc, 20], confirm: [sConf, 20], rr: [sRR, 20], context: [sCtx, 15] },
         confl: o.confl, checks: [
           { ok: cf.rsiTurn, text: 'RSI چهارساعته برگشت کرده است' },
-          { ok: cf.candle, text: full ? 'کندل برگشتی ۴ ساعته (انگلف یا پین‌بار) دیده شده' : 'کندل ۴ ساعته در دسترس نیست' },
-          { ok: cf.volume, text: full ? 'حجم کندل روزانه ≥ ۱٫۱ برابر میانگین و هم‌جهت' : 'حجم در دسترس نیست' }
+          { ok: cf.candle, text: full ? 'کندل برگشتی 4 ساعته (انگلف یا پین‌بار) دیده شده' : 'کندل 4 ساعته در دسترس نیست' },
+          { ok: cf.volume, text: full ? 'حجم کندل روزانه ≥ 1.1 برابر میانگین و هم‌جهت' : 'حجم در دسترس نیست' }
         ],
         state, far: dist > 4 * ATR, distPct: dist / p, counter, reversal: !!o.reversal,
         ladder: o.ladder || 'single', trigger: o.trigger, invalid: o.invalid,
@@ -611,16 +637,16 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
           const zone = [H - 0.618 * R, H - 0.5 * R];
           const ema = x.E21 >= zone[0] - 0.3 * ATR && x.E21 <= zone[1] + 0.3 * ATR;
           finish({
-            type: 'pullback', side: 'long', title: 'پولبک به ناحیه تقاضا (فیبو ۰٫۵–۰٫۶۱۸)', zone,
+            type: 'pullback', side: 'long', title: 'پولبک به ناحیه تقاضا (فیبو 0.5–0.618)', zone,
             stop: Math.max(L - 0.3 * ATR, zone[0] - 1.2 * ATR),
             tps: [H, L + 1.272 * R, L + 1.618 * R], ladder: 'three',
             confl: [
-              { ok: true, text: 'ناحیه‌ی فیبوناچی ۰٫۵ تا ۰٫۶۱۸ از آخرین موج صعودی' },
+              { ok: true, text: 'ناحیه‌ی فیبوناچی 0.5 تا 0.618 از آخرین موج صعودی' },
               { ok: supports.some((z) => z.hi >= zone[0] - 0.3 * ATR && z.lo <= zone[1] + 0.3 * ATR && z.touches >= 2), text: 'هم‌پوشانی با حمایت چندلمسی' },
               { ok: ema, text: 'نزدیکی به EMA21 روزانه' },
               { ok: hasRound(zone[0], zone[1], p), text: 'عدد رُند روانی داخل ناحیه' }
             ],
-            trigger: 'سفارش لیمیت پله‌ای داخل ناحیه؛ ورود کامل فقط پس از برگشت RSI یا کندل برگشتی ۴ ساعته.',
+            trigger: 'سفارش لیمیت پله‌ای داخل ناحیه؛ ورود کامل فقط پس از برگشت RSI یا کندل برگشتی 4 ساعته.',
             invalid: 'بسته‌شدن کندل روزانه زیر حد ضرر، یا شکست کف موج (' + fmt(L) + ').'
           });
         }
@@ -634,16 +660,16 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
           const zone = [L + 0.5 * R, L + 0.618 * R];
           const ema = x.E21 >= zone[0] - 0.3 * ATR && x.E21 <= zone[1] + 0.3 * ATR;
           finish({
-            type: 'pullback', side: 'short', title: 'پولبک به ناحیه عرضه (فیبو ۰٫۵–۰٫۶۱۸)', zone,
+            type: 'pullback', side: 'short', title: 'پولبک به ناحیه عرضه (فیبو 0.5–0.618)', zone,
             stop: Math.min(H + 0.3 * ATR, zone[1] + 1.2 * ATR),
             tps: [L, L - 0.272 * R, L - 0.618 * R], ladder: 'three',
             confl: [
-              { ok: true, text: 'ناحیه‌ی فیبوناچی ۰٫۵ تا ۰٫۶۱۸ از آخرین موج نزولی' },
+              { ok: true, text: 'ناحیه‌ی فیبوناچی 0.5 تا 0.618 از آخرین موج نزولی' },
               { ok: resists.some((z) => z.hi >= zone[0] - 0.3 * ATR && z.lo <= zone[1] + 0.3 * ATR && z.touches >= 2), text: 'هم‌پوشانی با مقاومت چندلمسی' },
               { ok: ema, text: 'نزدیکی به EMA21 روزانه' },
               { ok: hasRound(zone[0], zone[1], p), text: 'عدد رُند روانی داخل ناحیه' }
             ],
-            trigger: 'سفارش لیمیت پله‌ای داخل ناحیه؛ ورود کامل فقط پس از برگشت نزولی RSI یا کندل برگشتی ۴ ساعته.',
+            trigger: 'سفارش لیمیت پله‌ای داخل ناحیه؛ ورود کامل فقط پس از برگشت نزولی RSI یا کندل برگشتی 4 ساعته.',
             invalid: 'بسته‌شدن کندل روزانه بالای حد ضرر، یا شکست سقف موج (' + fmt(H) + ').'
           });
         }
@@ -664,7 +690,7 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
           type: 'retest', side: 'long', title: 'ریتست شکست مقاومت', zone, stop: z.lo - 0.8 * ATR,
           tps: ups.slice(0, 3),
           confl: [
-            { ok: true, text: 'بسته‌شدن روزانه بالای مقاومت با فاصله‌ی ۰٫۲ ATR' },
+            { ok: true, text: 'بسته‌شدن روزانه بالای مقاومت با فاصله‌ی 0.2 ATR' },
             { ok: z.touches >= 3, text: 'ناحیه‌ی شکسته‌شده حداقل سه لمس داشته' },
             { ok: x.volRel != null && x.volRel >= 1.1, text: 'حجم بالاتر از میانگین' }
           ],
@@ -685,7 +711,7 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
           type: 'retest', side: 'short', title: 'ریتست شکست حمایت', zone, stop: z.hi + 0.8 * ATR,
           tps: dns.slice(0, 3),
           confl: [
-            { ok: true, text: 'بسته‌شدن روزانه زیر حمایت با فاصله‌ی ۰٫۲ ATR' },
+            { ok: true, text: 'بسته‌شدن روزانه زیر حمایت با فاصله‌ی 0.2 ATR' },
             { ok: z.touches >= 3, text: 'ناحیه‌ی شکسته‌شده حداقل سه لمس داشته' },
             { ok: x.volRel != null && x.volRel >= 1.1, text: 'حجم بالاتر از میانگین' }
           ],
@@ -709,7 +735,7 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
           stop: c.l - 0.25 * ATR, tps: ups.slice(0, 3),
           confl: [
             { ok: true, text: 'سایه‌ی کندل کف قبلی (' + fmt(P.p) + ') را شکسته و بالای آن بسته شده' },
-            { ok: (Math.min(c.o, c.c) - c.l) >= 0.6 * (c.h - c.l), text: 'سایه‌ی پایینی بلند (≥ ۶۰٪ دامنه)' },
+            { ok: (Math.min(c.o, c.c) - c.l) >= 0.6 * (c.h - c.l), text: 'سایه‌ی پایینی بلند (≥ 60% دامنه)' },
             { ok: x.volRel != null && x.volRel >= 1.1, text: 'حجم بالاتر از میانگین' }
           ],
           trigger: 'ورود پس از تثبیت بالای کف قبلی؛ حد ضرر زیر سایه.',
@@ -727,7 +753,7 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
           stop: c.h + 0.25 * ATR, tps: dns.slice(0, 3),
           confl: [
             { ok: true, text: 'سایه‌ی کندل سقف قبلی (' + fmt(P.p) + ') را شکسته و زیر آن بسته شده' },
-            { ok: (c.h - Math.max(c.o, c.c)) >= 0.6 * (c.h - c.l), text: 'سایه‌ی بالایی بلند (≥ ۶۰٪ دامنه)' },
+            { ok: (c.h - Math.max(c.o, c.c)) >= 0.6 * (c.h - c.l), text: 'سایه‌ی بالایی بلند (≥ 60% دامنه)' },
             { ok: x.volRel != null && x.volRel >= 1.1, text: 'حجم بالاتر از میانگین' }
           ],
           trigger: 'ورود پس از تثبیت زیر سقف قبلی؛ حد ضرر بالای سایه.',
@@ -743,11 +769,11 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
       const mid = x.rangeLo + width / 2;
       if (p <= x.rangeLo + 0.6 * ATR) {
         finish({
-          type: 'range', side: 'long', reversal: true, title: 'خرید در کف رنج ۲۰ روزه', zone: [x.rangeLo, x.rangeLo + 0.5 * ATR],
+          type: 'range', side: 'long', reversal: true, title: 'خرید در کف رنج 20 روزه', zone: [x.rangeLo, x.rangeLo + 0.5 * ATR],
           stop: x.rangeLo - 0.9 * ATR, tps: [mid, x.rangeHi - 0.3 * ATR, x.rangeHi + 0.6 * ATR],
           confl: [
-            { ok: true, text: 'قیمت در لبه‌ی پایین رنج ۲۰ روزه' },
-            { ok: width < 5 * ATR, text: 'رنج فشرده (عرض کمتر از ۵ ATR)' },
+            { ok: true, text: 'قیمت در لبه‌ی پایین رنج 20 روزه' },
+            { ok: width < 5 * ATR, text: 'رنج فشرده (عرض کمتر از 5 ATR)' },
             { ok: supports.some((z) => z.touches >= 2 && Math.abs(z.price - x.rangeLo) < 0.6 * ATR), text: 'کف رنج چندبار لمس شده' }
           ],
           trigger: 'خرید در ناحیه با تأیید برگشت؛ خروج سریع‌تر چون رنج احتمال شکست دارد.',
@@ -756,11 +782,11 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
       }
       if (p >= x.rangeHi - 0.6 * ATR) {
         finish({
-          type: 'range', side: 'short', reversal: true, title: 'فروش در سقف رنج ۲۰ روزه', zone: [x.rangeHi - 0.5 * ATR, x.rangeHi],
+          type: 'range', side: 'short', reversal: true, title: 'فروش در سقف رنج 20 روزه', zone: [x.rangeHi - 0.5 * ATR, x.rangeHi],
           stop: x.rangeHi + 0.9 * ATR, tps: [mid, x.rangeLo + 0.3 * ATR, x.rangeLo - 0.6 * ATR],
           confl: [
-            { ok: true, text: 'قیمت در لبه‌ی بالای رنج ۲۰ روزه' },
-            { ok: width < 5 * ATR, text: 'رنج فشرده (عرض کمتر از ۵ ATR)' },
+            { ok: true, text: 'قیمت در لبه‌ی بالای رنج 20 روزه' },
+            { ok: width < 5 * ATR, text: 'رنج فشرده (عرض کمتر از 5 ATR)' },
             { ok: resists.some((z) => z.touches >= 2 && Math.abs(z.price - x.rangeHi) < 0.6 * ATR), text: 'سقف رنج چندبار لمس شده' }
           ],
           trigger: 'فروش در ناحیه با تأیید برگشت؛ خروج سریع‌تر چون رنج احتمال شکست دارد.',
@@ -920,7 +946,7 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const N = (v) => '<bdi class="num">' + esc(v) + '</bdi>';
   const P = (v) => N(E.fmt(v));
-  const pct = (v, d = 1) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(d) + '٪';
+  const pct = (v, d = 1) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(d) + '%';
   const CORE = [
     { id: 'bitcoin', sym: 'BTC', name: 'بیت‌کوین', core: true },
     { id: 'ethereum', sym: 'ETH', name: 'اتریوم', core: true },
@@ -934,7 +960,7 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
   const S = {
     mode: store.get('sw.mode', 'spot'), capital: +store.get('sw.cap', 1000), risk: +store.get('sw.risk', 1), lev: +store.get('sw.lev', 5),
     cost: +store.get('sw.cost', 0.15), sel: store.get('sw.sel', 'bitcoin'), extra: store.get('sw.extra', [{ id: 'pump-fun', sym: 'PUMP', name: 'Pump.fun' }]),
-    data: {}, mcp: null, names: {}, setupIdx: 0, connErr: {}, fetchedAt: null, loaded: false, copyText: null
+    fa: !!store.get('sw.fa', false), data: {}, mcp: null, names: {}, setupIdx: 0, connErr: {}, fetchedAt: null, loaded: false, copyText: null
   };
   const coins = () => CORE.concat(S.extra.map((c) => ({ ...c, core: false })));
   const TYPE_FA = { pullback: 'پولبک', retest: 'ریتست', sweep: 'سوییپ', range: 'رنج' };
@@ -1015,7 +1041,7 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
     if (cD && cD.stale) d.notes.push('کندل‌های روزانه‌ی OKX کهنه بودند (حدود ' + Math.round(cD.ageH) + ' ساعت)؛ از داده‌ی تقریبی CoinGecko استفاده شد.');
     else if (cD && cD.bad) d.notes.push(cD.bad + ' کندل روزانه‌ی نامعتبر حذف شد.');
     if (cD && !cD.stale && cD.gaps) d.notes.push('در کندل‌های روزانه ' + cD.gaps + ' کندل قبل از یک شکاف حذف شد؛ فقط ادامه‌ی پیوسته‌ی آخر استفاده شد.');
-    if (cH && cH.stale) d.notes.push('کندل‌های ۴ ساعته کهنه بودند و کنار گذاشته شدند.');
+    if (cH && cH.stale) d.notes.push('کندل‌های 4 ساعته کهنه بودند و کنار گذاشته شدند.');
     try {
       let inp;
       if (D && D.length >= 15) {
@@ -1075,9 +1101,26 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
   const usd = (v) => v.toLocaleString('en-US', { maximumFractionDigits: v >= 100 ? 0 : 1 });
 
   /* ---------- rendering ---------- */
+  /* ارقام: پیش‌فرض لاتین؛ با دکمه‌ی بالای صفحه فارسی می‌شود (فقط متن، نه فیلدهای عددی) */
+  const FA = '\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9';
+  const numFa = (m) => m.replace(/[0-9]/g, (d) => FA[d]).replace(/\./g, '\u066b').replace(/,/g, '\u066c');
+  const toFa = (s) => s.replace(/[A-Za-z]+[0-9.]*|[0-9]+(?:[.,][0-9]+)*/g, (m) => (/^[A-Za-z]/.test(m) ? m : numFa(m))).replace(/([\u06f0-\u06f9])%/g, '$1\u066a');
+  const toEn = (s) => s.replace(/[\u06f0-\u06f9]/g, (d) => String(FA.indexOf(d))).replace(/\u066b/g, '.').replace(/\u066c/g, ',').replace(/\u066a/g, '%');
+  let locBusy = false;
+  function localize() {
+    const root = $('#app'); if (!root || locBusy) return;
+    locBusy = true;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentNode && /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    const f = S.fa ? toFa : toEn; let n;
+    while ((n = w.nextNode())) { const v = f(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    locBusy = false;
+  }
+  let locT = null;
+  new MutationObserver(() => { if (locBusy) return; clearTimeout(locT); locT = setTimeout(localize, 30); }).observe(document.body, { childList: true, subtree: true, characterData: true });
   function render() { renderStatus(); renderChips(); renderScan(); renderPortfolio(); renderDetail(); }
 
   function renderStatus() {
+    $('#digits').setAttribute('aria-pressed', S.fa); $('#digits').textContent = S.fa ? 'ارقام لاتین' : 'ارقام فارسی';
     const errs = Object.values(S.connErr);
     const b = $('#banner');
     if (errs.length) { b.hidden = false; b.innerHTML = 'بخشی از داده‌ها دریافت نشد:<ul>' + errs.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>'; }
@@ -1117,7 +1160,7 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
       }
       const chg = d.chg != null ? '<span class="' + (d.chg >= 0 ? 'good' : 'bad') + '">' + N(pct(d.chg / 100, 2)) + '</span>' : '';
       return '<button class="row" data-act="pick" data-id="' + esc(c.id) + '"' + (S.sel === c.id ? ' aria-current="true"' : '') + '>' +
-        '<span class="sym">' + esc(c.sym) + '<small>' + esc(c.name) + '</small></span>' +
+        '<span class="sym"><bdi>' + esc(c.sym) + '</bdi><small>' + esc(c.name) + '</small></span>' +
         '<span class="px">' + (d.price != null ? P(d.price) : '') + ' ' + chg + '</span>' +
         '<span class="tag">' + tag + '</span></button>';
     }).join('');
@@ -1135,11 +1178,11 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
       const g = act.filter((x) => x.s.side === side);
       if (g.length < 2) return;
       const tot = g.reduce((m, x) => m + x.z.realRisk, 0);
-      out.push((side === 'long' ? 'لانگ' : 'شورت') + ' روی ' + g.map((x) => esc(x.c.sym)).join('، ') + ': ریسک هم‌زمان ' + N(usd(tot) + ' USDT') + ' (' + N((tot / S.capital * 100).toFixed(1) + '٪') + ' سرمایه)');
+      out.push((side === 'long' ? 'لانگ' : 'شورت') + ' روی ' + g.map((x) => esc(x.c.sym)).join('، ') + ': ریسک هم‌زمان ' + N(usd(tot) + ' USDT') + ' (' + N((tot / S.capital * 100).toFixed(1) + '%') + ' سرمایه)');
     });
     if (!out.length) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = '<b>ریسک هم‌بسته</b><br>' + out.join('<br>') + '<br><span class="note">ارزهای بزرگ کریپتو معمولاً هم‌زمان حرکت می‌کنند، پس این‌ها عملاً یک معامله‌اند. جمع ریسک هم‌جهت را حداکثر دو برابر ریسک یک معامله نگه دار (' + N((S.risk * 2).toFixed(1) + '٪') + ').</span>';
+    el.innerHTML = '<b>ریسک هم‌بسته</b><ul class="bul" style="margin-top:6px">' + out.map((x) => '<li style="color:inherit">' + x + '</li>').join('') + '<li style="color:inherit">ارزهای بزرگ کریپتو معمولاً هم‌زمان حرکت می‌کنند، پس این‌ها عملاً یک معامله‌اند. جمع ریسک هم‌جهت را حداکثر دو برابر ریسک یک معامله نگه دار (' + N((S.risk * 2).toFixed(1) + '%') + ').</li></ul>';
   }
 
   function chartSVG(a, s) {
@@ -1182,35 +1225,37 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
   function regimeHTML(d) {
     const g = d.reg;
     const dd = (ms) => N(new Date(ms).toISOString().slice(0, 10));
-    let h = '<div class="panel"><h4 style="margin-top:0">تغییر روند · هفتگی و روزانه</h4>';
-    if (!g || !g.ok) return h + '<p class="note" style="margin:0">برای این ارز داده‌ی کافی نیست (حداقل حدود ۳۰ هفته قیمت لازم است).</p></div>';
+    let h = '<div class="panel pad stack"><h4 style="margin:0">تغییر روند · هفتگی و روزانه</h4>';
+    if (!g || !g.ok) return h + '<p class="note" style="margin:0">برای این ارز داده‌ی کافی نیست (حداقل حدود 30 هفته قیمت لازم است).</p></div>';
     const w = g.weekly, q = g.daily;
     const act = q && q.active;
     h += '<div class="summary"><span class="pill ' + (w.state > 0 ? 'long' : w.state < 0 ? 'short' : '') + '">هفتگی: ' + WST[w.state] + ' از هفته‌ی منتهی به ' + dd(w.sinceWeekEnd) + '</span>' +
-      (w.sma40 != null ? '<span class="pill">قیمت ' + (w.sma40 > 0 ? 'بالای' : 'زیر') + ' میانگین ۴۰ هفته‌ی هفتگی</span>' : '') +
+      (w.sma40 != null ? '<span class="pill">قیمت ' + (w.sma40 > 0 ? 'بالای' : 'زیر') + ' میانگین 40 هفته‌ی هفتگی</span>' : '') +
       (q ? '<span class="pill ' + (act ? (act.d > 0 ? 'long' : 'short') : '') + '">هشدار روزانه: ' + (act ? (act.d > 0 ? 'صعودی فعال' : 'نزولی فعال') : 'ندارد') + '</span>' : '') + '</div>';
     let msg;
-    if (act && act.d > 0) msg = 'هشدار صعودی روزانه فعال است. این احتمال برگشت است، نه تأیید. با بسته‌شدن روزانه برابر یا زیر ' + '<b>' + P(act.level) + '</b>' + ' باطل می‌شود و بعد از ۲۸ روز هم منقضی می‌شود. تأیید فقط وقتی است که وضعیت هفتگی صعودی شود.';
+    if (act && act.d > 0) msg = 'هشدار صعودی روزانه فعال است. این احتمال برگشت است، نه تأیید. با بسته‌شدن روزانه برابر یا زیر ' + '<b>' + P(act.level) + '</b>' + ' باطل می‌شود و بعد از 28 روز هم منقضی می‌شود. تأیید فقط وقتی است که وضعیت هفتگی صعودی شود.';
     else if (act) msg = 'هشدار نزولی روزانه فعال است؛ سطح ابطال ' + P(act.level) + '. در اسپات این فقط برچسب ریسک است و به معنی فروش خودکار یا شورت نیست.';
     else if (w.state < 0 && w.prev === 0) msg = 'وضعیت هفتگی از خنثی به نزولی رفته و فشار فروش ادامه دارد. هنوز نشانه‌ی برگشت تأییدشده‌ای نیست.';
     else if (w.state < 0) msg = 'فشار نزولی هفتگی پابرجاست و هشدار برگشت فعال نیست. برای اسپات صبر و رصد سطوح پایین منطقی‌تر از خرید زودهنگام است.';
     else if (w.state === 0) msg = 'وضعیت هفتگی خنثی است: شواهد برای هیچ جهتی کافی نیست. خنثی یعنی تضعیف روند قبلی، نه شروع صعود.';
     else msg = 'وضعیت هفتگی صعودی است. هشدار نزولی روزانه در این وضعیت فقط یعنی ضعف کوتاه‌مدت؛ برنامه‌ی قبلی را بدون فروش خودکار بازبینی کن.';
-    h += '<p style="margin:8px 0">' + msg + '</p><dl class="kv">';
+    h += '<div class="callout ' + (act ? (act.d > 0 ? 's-bull' : 's-bear') : w.state < 0 ? 's-bear' : w.state > 0 ? 's-bull' : '') + '">' + msg + '</div><dl class="kv">';
     if (q) {
-      h += '<dt>فشار صعودی روزانه</dt><dd>' + N(q.up.toFixed(1) + ' از ۴') + '</dd><dt>فشار نزولی روزانه</dt><dd>' + N(q.dn.toFixed(1) + ' از ۴') + '</dd>';
+      h += '<dt>فشار صعودی روزانه</dt><dd>' + N(q.up.toFixed(1) + ' از 4') + '</dd><dt>فشار نزولی روزانه</dt><dd>' + N(q.dn.toFixed(1) + ' از 4') + '</dd>';
       if (!act && w.state <= 0) {
-        h += '<dt>شرط هشدار صعودی با کلوز بعدی</dt><dd class="t">' + (q.trigUp != null ? 'بسته‌شدن روزانه بالای <b>' + P(q.trigUp) + '</b> (هم بالاتر از بیشترین کلوز ۲۰ روز اخیر ' + P(q.hi20) + ' و هم فشار صعودی به ۴ برسد)' : 'فشار صعودی هنوز کم است؛ با یک کندل هم به ۴ نمی‌رسد و حداقل دو روز قوی لازم است') + '</dd>';
-        if (q.hi20Next < q.hi20 * 0.999) h += '<dt>سطح روزهای بعد</dt><dd class="t">سطح ۲۰ روزه هر روز جلو می‌رود؛ بدون کلوز بالاتر، حدود ' + P(q.hi20Next) + ' می‌شود</dd>';
+        h += '<dt>شرط هشدار صعودی با کلوز بعدی</dt><dd class="t">' + (q.trigUp != null ? 'بسته‌شدن روزانه بالای <b>' + P(q.trigUp) + '</b> (هم بالاتر از بیشترین کلوز 20 روز اخیر ' + P(q.hi20) + ' و هم فشار صعودی به 4 برسد)' : 'فشار صعودی هنوز کم است؛ با یک کندل هم به 4 نمی‌رسد و حداقل دو روز قوی لازم است') + '</dd>';
+        if (q.hi20Next < q.hi20 * 0.999) h += '<dt>سطح روزهای بعد</dt><dd class="t">سطح 20 روزه هر روز جلو می‌رود؛ بدون کلوز بالاتر، حدود ' + P(q.hi20Next) + ' می‌شود</dd>';
       }
       if (!act && w.state >= 0) h += '<dt>شرط هشدار نزولی با کلوز بعدی</dt><dd class="t">' + (q.trigDown != null ? 'بسته‌شدن روزانه زیر <b>' + P(q.trigDown) + '</b>' : 'فشار نزولی هنوز کم است') + '</dd>';
     }
-    if (w.exitBear) h += '<dt>خروج از نزولی با کلوز یک هفته</dt><dd>' + P(w.exitBear) + ' <span class="muted">(' + N(pct(w.exitBear / w.close - 1, 0)) + ')</span></dd>';
-    if (w.enterBull) h += '<dt>ورود به صعودی با کلوز یک هفته</dt><dd>' + P(w.enterBull) + ' <span class="muted">(' + N(pct(w.enterBull / w.close - 1, 0)) + ')</span></dd>';
-    h += '</dl><p class="note" style="margin:8px 0 0">سطوح هفتگی فقط برای حالتی‌اند که چرخش در همان یک هفته کامل شود؛ اگر چرخش چند هفته طول بکشد عدد دیگری می‌شود. این فاصله‌ی زیاد نشان می‌دهد لایه‌ی هفتگی بعد از افت شدید کند است.</p>';
-    h += '<p class="note" style="margin:6px 0 0">محاسبه‌ی هفتگی برای ' + N(w.exactWeeks) + ' هفته‌ی اخیر از کندل روزانه‌ی OKX و برای هفته‌های قدیمی‌تر از قیمت روزانه‌ی CoinGecko است؛ زمان تغییر وضعیت ممکن است کمی با نسخه‌ی کامل تاریخی فرق کند.' +
-      (q ? ' شمارنده‌ی روزانه فقط از ' + N(q.histDays) + ' روز اخیر ساخته شده و ممکن است با نسخه‌ی کامل تاریخی فرق کند.' : ' کندل روزانه‌ی کافی نبود، پس فقط لایه‌ی هفتگی نمایش داده شد.') +
-      ' طبق سند منبع این روش (که آمارش را خودم بازتولید نکرده‌ام): از ۵۴ هشدار روزانه‌ی ۲۰۱۹ تا ۲۰۲۶ فقط ۲۶ مورد با وضعیت هفتگی تأیید شد و مدل هفتگی از ۸ برگشت صعودی ۲۵٪ فقط ۳ مورد را پیش از عبور از ۲۵٪ نشان داد. این ابزار وضعیت را توصیف می‌کند و بازده آینده را پیش‌بینی نمی‌کند.</p></div>';
+    if (w.exitBear) h += '<dt>خروج از نزولی با کلوز یک هفته</dt><dd>' + P(w.exitBear) + ' <span class="muted">' + N('(' + pct(w.exitBear / w.close - 1, 0) + ')') + '</span></dd>';
+    if (w.enterBull) h += '<dt>ورود به صعودی با کلوز یک هفته</dt><dd>' + P(w.enterBull) + ' <span class="muted">' + N('(' + pct(w.enterBull / w.close - 1, 0) + ')') + '</span></dd>';
+    h += '</dl><ul class="bul">' +
+      '<li>سطوح هفتگی فقط برای حالتی‌اند که چرخش در همان یک هفته کامل شود؛ اگر چرخش چند هفته طول بکشد عدد دیگری می‌شود. این فاصله‌ی زیاد نشان می‌دهد لایه‌ی هفتگی بعد از افت شدید کند است.</li>' +
+      '<li>محاسبه‌ی هفتگی برای ' + N(w.exactWeeks) + ' هفته‌ی اخیر از کندل روزانه‌ی OKX و برای هفته‌های قدیمی‌تر از قیمت روزانه‌ی CoinGecko است؛ زمان تغییر وضعیت ممکن است کمی با نسخه‌ی کامل تاریخی فرق کند.' +
+      (q ? ' شمارنده‌ی روزانه فقط از ' + N(q.histDays) + ' روز اخیر ساخته شده و ممکن است با نسخه‌ی کامل تاریخی فرق کند.' : ' کندل روزانه‌ی کافی نبود، پس فقط لایه‌ی هفتگی نمایش داده شد.') + '</li>' +
+      '<li>طبق سند منبع این روش (که آمارش را خودم بازتولید نکرده‌ام): از 54 هشدار روزانه‌ی 2019 تا 2026 فقط 26 مورد با وضعیت هفتگی تأیید شد و مدل هفتگی از 8 برگشت صعودی 25% فقط 3 مورد را پیش از عبور از 25% نشان داد.</li>' +
+      '<li>این ابزار وضعیت را توصیف می‌کند و بازده آینده را پیش‌بینی نمی‌کند.</li></ul></div>';
     return h;
   }
 
@@ -1234,12 +1279,12 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
       '<div class="summary"><span class="pill ' + (a.bias === 'bull' ? 'long' : a.bias === 'bear' ? 'short' : '') + '">' + esc(BIAS[a.bias]) + '</span>' +
       (d.reg && d.reg.ok ? '<span class="pill ' + (d.reg.weekly.state > 0 ? 'long' : d.reg.weekly.state < 0 ? 'short' : '') + '">وضعیت هفتگی: ' + WST[d.reg.weekly.state] + '</span>' : '') + '<span class="pill">روند بلندمدت: ' + TR[a.macro] + '</span><span class="pill">ساختار سوئینگ: ' + TR[a.struct] + '</span><span class="pill">EMA روزانه: ' + TR[a.emaTrend] + '</span>' +
       (d.quality === 'approx' ? '<span class="pill warnp">داده‌ی تقریبی بدون کندل OHLC</span>' : '') + '</div></div>' +
-      '<div><div class="big">' + P(a.price) + '</div>' + (d.chg != null ? '<div class="' + (d.chg >= 0 ? 'good' : 'bad') + '">' + N(pct(d.chg / 100, 2)) + ' در ۲۴ ساعت</div>' : '') + '</div></div>' +
-      '<div class="facts"><span>ATR روزانه: <b>' + N((a.ATR / a.price * 100).toFixed(1) + '٪') + '</b></span><span>RSI روزانه: <b>' + N(a.rsiD.toFixed(0)) + '</b></span>' +
+      '<div><div class="big">' + P(a.price) + '</div>' + (d.chg != null ? '<div class="' + (d.chg >= 0 ? 'good' : 'bad') + '">' + N(pct(d.chg / 100, 2)) + ' در 24 ساعت</div>' : '') + '</div></div>' +
+      '<div class="facts"><span>ATR روزانه: <b>' + N((a.ATR / a.price * 100).toFixed(1) + '%') + '</b></span><span>RSI روزانه: <b>' + N(a.rsiD.toFixed(0)) + '</b></span>' +
       (d.quality === 'full' && !d.noH4 ? '<span>RSI چهارساعته: <b>' + N(a.rsi4h.toFixed(0)) + '</b></span>' : '') +
-      (a.pos52 != null ? '<span>جایگاه در بازه‌ی یک‌ساله: <b>' + N(Math.round(a.pos52 * 100) + '٪') + '</b></span>' : '') +
+      (a.pos52 != null ? '<span>جایگاه در بازه‌ی یک‌ساله: <b>' + N(Math.round(a.pos52 * 100) + '%') + '</b></span>' : '') +
       '<span>آخرین کندل بسته‌شده: <b>' + N(lastDate) + '</b></span>' +
-      (S.mode === 'futures' && d.perp && d.perp.last ? '<span>پرپ OKX: <b>' + P(d.perp.last) + '</b> · OI <b>' + N(d.perp.oi.toLocaleString('en-US', { maximumFractionDigits: 0 })) + '</b>' + (d.perp.fund != null ? ' · فاندینگ <b class="' + (d.perp.fund > 0.0003 ? 'bad' : '') + '">' + N((d.perp.fund * 100).toFixed(4) + '٪') + '</b> <span class="muted">(هر ۸ ساعت؛ مثبت یعنی لانگ‌ها پول می‌دهند)</span>' : '') + '</span>' : '') +
+      (S.mode === 'futures' && d.perp && d.perp.last ? '<span>پرپ OKX: <b>' + P(d.perp.last) + '</b> · OI <b>' + N(d.perp.oi.toLocaleString('en-US', { maximumFractionDigits: 0 })) + '</b>' + (d.perp.fund != null ? ' · فاندینگ <b class="' + (d.perp.fund > 0.0003 ? 'bad' : '') + '">' + N((d.perp.fund * 100).toFixed(4) + '%') + '</b> <span class="muted">(هر 8 ساعت؛ مثبت یعنی لانگ‌ها پول می‌دهند)</span>' : '') + '</span>' : '') +
       (S.mode === 'futures' && d.perp && d.perp.none ? '<span class="warn">پرپ این ارز در OKX پیدا نشد؛ ستاپ بر پایه‌ی قیمت اسپات است.</span>' : '') +
       '</div>' + (d.notes && d.notes.length ? '<div class="box warnb" style="margin-top:8px">' + d.notes.map(esc).join('<br>') + '</div>' : '') +
       '<div class="chart">' + chartSVG(a, s) + '</div></div>';
@@ -1249,10 +1294,14 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
       const sp = a.supports.slice(0, 2), rs = a.resists.slice(0, 2);
       const why = S.mode === 'spot' && a.bias === 'bear'
         ? 'روند نزولی است و ستاپ خرید باکیفیتی نمی‌بینم. برای اسپات صبر کردن و نگه‌داشتن نقدینگی منطقی‌تر از خرید در میانه‌ی روند نزولی است.'
-        : 'شرایط ورود هنوز کامل نشده: ناحیه‌ی پولبک، شکست‌وریتست یا سوییپ نقدینگی با تأیید و نسبت ریسک به ریوارد حداقل ۱٫۵ پیدا نشد.';
-      h += '<div class="panel"><div class="empty"><b>الان ستاپ معتبری برای این حالت نیست.</b><br>' + why +
-        '<br><br>سطوح مهم برای رصد:<br>' + (rs.length ? 'مقاومت: ' + rs.map((z) => P(z.lo) + ' تا ' + P(z.hi)).join(' ، ') : '') + (sp.length ? '<br>حمایت: ' + sp.map((z) => P(z.lo) + ' تا ' + P(z.hi)).join(' ، ') : '') +
-        ((a.rejected || []).length ? '<br><br>ستاپ‌های ردشده:<br>' + a.rejected.map((r) => '• ' + (r.side === 'long' ? 'لانگ' : 'شورت') + ' ' + esc(TYPE_FA[r.type] || r.type) + ': ' + (r.net != null ? 'نسبت ریسک به ریوارد خالص بعد از هزینه ' + N(r.net.toFixed(2)) + ' و کمتر از ۱٫۲ است' : 'حد ضرر ' + N((r.atr || 0).toFixed(1)) + ' برابر ATR است و از سقف ۳ برابر بیشتر') + '.').join('<br>') : '') + '</div></div>';
+        : 'شرایط ورود هنوز کامل نشده: ناحیه‌ی پولبک، شکست‌وریتست یا سوییپ نقدینگی با تأیید و نسبت ریسک به ریوارد حداقل 1.5 پیدا نشد.';
+      const lv = [];
+      if (rs.length) lv.push('<li>مقاومت: ' + rs.map((z) => P(z.lo) + ' تا ' + P(z.hi)).join(' ، ') + '</li>');
+      if (sp.length) lv.push('<li>حمایت: ' + sp.map((z) => P(z.lo) + ' تا ' + P(z.hi)).join(' ، ') + '</li>');
+      const rj = (a.rejected || []).map((r) => '<li>' + (r.side === 'long' ? 'لانگ' : 'شورت') + ' ' + esc(TYPE_FA[r.type] || r.type) + ': ' + (r.net != null ? 'نسبت ریسک به ریوارد خالص بعد از هزینه ' + N(r.net.toFixed(2)) + ' و کمتر از 1.2 است' : 'حد ضرر ' + N((r.atr || 0).toFixed(1)) + ' برابر ATR است و از سقف 3 برابر بیشتر') + '.</li>');
+      h += '<div class="panel pad stack"><div><b style="font-size:15px">الان ستاپ معتبری برای این حالت نیست</b></div><div class="callout">' + why + '</div>' +
+        (lv.length ? '<div><h4>سطوح مهم برای رصد</h4><ul class="bul ink">' + lv.join('') + '</ul></div>' : '') +
+        (rj.length ? '<div><h4>ستاپ‌های ردشده</h4><ul class="bul">' + rj.join('') + '</ul></div>' : '') + '</div>';
       el.innerHTML = h; return;
     }
 
@@ -1264,30 +1313,31 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
       '<button data-act="setup" data-i="' + i + '" aria-pressed="' + (i === S.setupIdx) + '">' + (q.side === 'long' ? 'لانگ' : 'شورت') + ' · ' + TYPE_FA[q.type] + ' · ' + q.score + '</button>').join('') + '</div>';
     h += '<div class="sbody"><div class="col">';
     h += '<div><div class="summary"><span class="pill ' + (s.side === 'long' ? 'long' : 'short') + '">' + esc(s.sideFa) + '</span><span class="pill ' + st[0] + '">' + st[1] + '</span>' +
-      (s.counter ? '<span class="pill warnp">خلاف روند: ریسک نصف</span>' : '') + (s.approx ? '<span class="pill warnp">امتیاز سقف ۷۰</span>' : '') + (s.widened ? '<span class="pill warnp">حد ضرر به ۱ ATR گسترده شد</span>' : '') + (s.touched ? '<span class="pill warnp">امروز به ناحیه رسید و برگشت</span>' : '') + '</div>' +
+      (s.counter ? '<span class="pill warnp">خلاف روند: ریسک نصف</span>' : '') + (s.approx ? '<span class="pill warnp">امتیاز سقف 70</span>' : '') + (s.widened ? '<span class="pill warnp">حد ضرر به 1 ATR گسترده شد</span>' : '') + (s.touched ? '<span class="pill warnp">امروز به ناحیه رسید و برگشت</span>' : '') + '</div>' +
       '<p style="margin:8px 0 0;font-weight:600">' + esc(s.title) + '</p>' +
       (s.touched ? '<div class="box warnb" style="margin-top:8px">امروز قیمت به این ناحیه رسیده و برگشته است. اگر سفارش لیمیت گذاشته بودی احتمالاً پر شده؛ ورود دیرهنگام در قیمت فعلی را دنبال نکن.</div>' : '') +
-      (s.state === 'watch' ? '<p class="note" style="margin:2px 0 0">قیمت ' + N((s.distPct * 100).toFixed(1) + '٪') + ' از ناحیه فاصله دارد' + (s.far ? ' (فاصله زیاد؛ فقط برای رصد)' : '') + '. سفارش لیمیت بگذار یا منتظر رسیدن بمان.</p>' : '') + '</div>';
+      (s.state === 'watch' ? '<p class="note" style="margin:2px 0 0">قیمت ' + N((s.distPct * 100).toFixed(1) + '%') + ' از ناحیه فاصله دارد' + (s.far ? ' (فاصله زیاد؛ فقط برای رصد)' : '') + '. سفارش لیمیت بگذار یا منتظر رسیدن بمان.</p>' : '') + '</div>';
     h += '<div><h4>پارامترهای ورود و خروج</h4><dl class="kv">' +
       '<dt>ناحیه‌ی ورود</dt><dd>' + P(s.zone[0]) + ' تا ' + P(s.zone[1]) + '</dd>' +
       '<dt>میانگین ورود</dt><dd>' + P(em) + '</dd>' +
       '<dt>حد ضرر</dt><dd class="bad">' + P(s.stop) + ' · ' + N(dpct(s.stop)) + '</dd>' +
-      '<dt>تارگت ۱ (۴۰٪)</dt><dd class="good">' + P(s.tps[0]) + ' · ' + N(dpct(s.tps[0])) + ' · ' + N(s.rr[0].toFixed(1) + 'R') + '</dd>' +
-      '<dt>تارگت ۲ (۳۵٪)</dt><dd class="good">' + P(s.tps[1]) + ' · ' + N(dpct(s.tps[1])) + ' · ' + N(s.rr[1].toFixed(1) + 'R') + '</dd>' +
-      '<dt>تارگت ۳ (۲۵٪)</dt><dd class="good">' + P(s.tps[2]) + ' · ' + N(dpct(s.tps[2])) + ' · ' + N(s.rr[2].toFixed(1) + 'R') + '</dd>' +
-      '<dt>ریسک به ریوارد (ترکیبی)</dt><dd>' + N(s.blend.toFixed(1) + ' : 1') + ' <span class="muted">· خالص بعد از هزینه ' + N(s.rrNet.toFixed(2) + ' : 1') + '</span></dd>' +
+      '<dt>تارگت 1 (40%)</dt><dd class="good">' + P(s.tps[0]) + ' · ' + N(dpct(s.tps[0])) + ' · ' + N(s.rr[0].toFixed(1) + 'R') + '</dd>' +
+      '<dt>تارگت 2 (35%)</dt><dd class="good">' + P(s.tps[1]) + ' · ' + N(dpct(s.tps[1])) + ' · ' + N(s.rr[1].toFixed(1) + 'R') + '</dd>' +
+      '<dt>تارگت 3 (25%)</dt><dd class="good">' + P(s.tps[2]) + ' · ' + N(dpct(s.tps[2])) + ' · ' + N(s.rr[2].toFixed(1) + 'R') + '</dd>' +
+      '<dt>ریسک به ریوارد (ترکیبی)</dt><dd>' + N(s.blend.toFixed(1) + ' : 1') + '</dd>' +
+      '<dt>ریسک به ریوارد خالص (بعد از هزینه)</dt><dd>' + N(s.rrNet.toFixed(2) + ' : 1') + '</dd>' +
       '<dt>فاصله‌ی حد ضرر</dt><dd>' + N(s.riskAtr.toFixed(1) + ' ATR') + '</dd>' +
-      '<dt>پله‌بندی ورود</dt><dd class="t">' + (s.ladder === 'three' ? '۳۰٪ لبه‌ی نزدیک‌تر، ۴۰٪ وسط، ۳۰٪ لبه‌ی دورتر' : 'یک پله در میانه‌ی ناحیه') + '</dd>' +
+      '<dt>پله‌بندی ورود</dt><dd class="t">' + (s.ladder === 'three' ? '30% لبه‌ی نزدیک‌تر، 40% وسط، 30% لبه‌ی دورتر' : 'یک پله در میانه‌ی ناحیه') + '</dd>' +
       '<dt>محرک ورود</dt><dd class="t">' + esc(s.trigger) + '</dd>' +
       '<dt>اعتبار سفارش</dt><dd class="t">تا ' + N(new Date(s.expiryT).toISOString().slice(0, 10)) + ' (UTC)؛ اگر تا آن روز پر نشد لغو کن</dd>' +
       '<dt>خروج زمانی</dt><dd class="t">اگر ' + s.timeStopDays + ' روز بعد از ورود به TP1 نرسید، نصف پوزیشن را ببند</dd>' +
       '<dt>ابطال</dt><dd class="t">' + esc(s.invalid) + '</dd></dl></div>';
-    h += '<div><h4>مدیریت پوزیشن</h4><p class="note" style="margin:0">بعد از TP1، حد ضرر را روی قیمت سر‌به‌سر با احتساب هزینه یعنی ' + P(s.be) + ' ببر (نه دقیقاً نقطه‌ی ورود). بعد از TP2، حد ضرر را روی قیمت TP1 یعنی ' + P(s.tps[0]) + ' بگذار تا بخش باقی‌مانده سود قفل‌شده داشته باشد.</p></div>';
+    h += '<div><h4>مدیریت پوزیشن</h4><ul class="bul ink"><li>بعد از TP1 حد ضرر را روی قیمت سر‌به‌سر با احتساب هزینه ببر: ' + P(s.be) + ' (نه دقیقاً نقطه‌ی ورود).</li><li>بعد از TP2 حد ضرر را روی قیمت TP1 بگذار: ' + P(s.tps[0]) + '. این‌طوری بخش باقی‌مانده سود قفل‌شده دارد.</li></ul></div>';
     h += '</div><div class="col">';
 
     h += '<div><h4>اندازه‌ی پوزیشن (' + (S.mode === 'spot' ? 'اسپات' : 'فیوچرز') + ')</h4><dl class="kv">' +
-      '<dt>ریسک مجاز</dt><dd>' + N(usd(z.riskUsd) + ' USDT') + ' <span class="muted">(' + N(S.risk * z.mult + '٪') + ')</span></dd>' +
-      '<dt>فاصله تا حد ضرر</dt><dd>' + N((z.stopPct * 100).toFixed(1) + '٪') + '</dd>' +
+      '<dt>ریسک مجاز</dt><dd>' + N(usd(z.riskUsd) + ' USDT') + ' <span class="muted">' + N('(' + S.risk * z.mult + '%)') + '</span></dd>' +
+      '<dt>فاصله تا حد ضرر</dt><dd>' + N((z.stopPct * 100).toFixed(1) + '%') + '</dd>' +
       '<dt>مقدار</dt><dd>' + N(qty(z.qty) + ' ' + c.sym) + '</dd>' +
       '<dt>حجم پوزیشن</dt><dd>' + N(usd(z.notional) + ' USDT') + '</dd>';
     if (S.mode === 'futures') {
@@ -1297,8 +1347,8 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
     h += '<dt>هزینه‌ی کل (کارمزد و لغزش)</dt><dd>' + N(usd(z.costPlan) + ' USDT') + '</dd>' +
       '<dt>ضرر واقعی در حد ضرر</dt><dd class="bad">' + N('−' + usd(z.realRisk) + ' USDT') + '</dd>' +
       '<dt>سود خالص در صورت رسیدن همه‌ی تارگت‌ها</dt><dd class="good">' + N('+' + usd(z.expect) + ' USDT') + '</dd></dl>';
-    if (z.capped) h += '<div class="box warnb" style="margin-top:8px">حجم به سقف ' + (S.mode === 'spot' ? '۴۰٪ سرمایه' : 'مارجین ۳۵٪ سرمایه') + ' محدود شد، پس ریسک واقعی کمتر از ریسک مجاز است.</div>';
-    if (S.mode === 'futures') h += '<p class="note" style="margin:8px 0 0">لوریج طوری انتخاب شده که لیکویید حداقل دو برابر فاصله‌ی حد ضرر دورتر باشد. ' + (d.perp && d.perp.fund != null ? 'فاندینگ را در بالای صفحه ببین و قبل از ورود در صرافی هم تأیید کن.' : 'فاندینگ از این اتصال در دسترس نیست؛ قبل از ورود در صرافی ببین.') + '</p>';
+    if (z.capped) h += '<div class="box warnb" style="margin-top:8px">حجم به سقف ' + (S.mode === 'spot' ? '40% سرمایه' : 'مارجین 35% سرمایه') + ' محدود شد، پس ریسک واقعی کمتر از ریسک مجاز است.</div>';
+    if (S.mode === 'futures') h += '<ul class="bul" style="margin-top:10px"><li>لوریج طوری انتخاب شده که قیمت لیکویید حداقل دو برابر فاصله‌ی حد ضرر دورتر باشد.</li><li>' + (d.perp && d.perp.fund != null ? 'فاندینگ را در بالای صفحه ببین و قبل از ورود در صرافی هم تأیید کن.' : 'فاندینگ از این اتصال در دسترس نیست؛ قبل از ورود در صرافی ببین.') + '</li></ul>';
     h += '</div>';
 
     h += '<div><h4>امتیاز ستاپ: ' + N(s.score + ' / 100') + '</h4><div class="bars">' + [['هم‌جهتی با روند', 'trend'], ['کیفیت ناحیه', 'location'], ['تأییدیه ورود', 'confirm'], ['ریسک به ریوارد', 'rr'], ['زمینه‌ی بازار', 'context']].map(([t, k]) =>
@@ -1366,6 +1416,7 @@ footer{font-size:12.5px;color:var(--muted);line-height:1.9}
       S.sel = c.id; store.set('sw.sel', S.sel); S.setupIdx = 0; render();
       if (S.mcp && !S.data[c.id]?.an) { await loadMarkets([c]); loadCoin(c); }
     }
+    else if (act === 'digits') { S.fa = !S.fa; store.set('sw.fa', S.fa); render(); localize(); }
     else if (act === 'refresh') { try { await S.mcp.invalidate(); } catch (e) {} Object.values(S.data).forEach((d) => { delete d.perp; }); loadAll(); }
     else if (act === 'copy') {
       const c = coins().find((x) => x.id === S.sel), d = S.data[S.sel], s = setupsFor(d)[S.setupIdx];
