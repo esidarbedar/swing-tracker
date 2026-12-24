@@ -407,14 +407,38 @@ header button{white-space:nowrap}
   }
   const getJsonCg = (path) => cg(path);
 
+  const mapRows = (rows) => rows.map((r) => ({ open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5], confirm: r[8], timestamp: new Date(+r[0]).toISOString() }));
   async function exchange(tool, i) {
+    const name = String(i.instrument_name || '');
+    const isPerp = /PERP$/.test(name);
+    const sym = name.replace('_USDT', '').replace('USD-PERP', '').toUpperCase();
+    const inst = sym + (isPerp ? '-USDT-SWAP' : '-USDT');
     if (tool === 'get_candlestick') {
-      const sym = String(i.instrument_name || '').replace('_USDT', '').toUpperCase();
       const bar = i.timeframe === '1D' ? '1Dutc' : String(i.timeframe).toLowerCase() === '1h' ? '1H' : '4H';
-      const rows = await cached('oc:' + sym + bar, 60000, false, () => okx('/market/candles?instId=' + encodeURIComponent(sym) + '-USDT&bar=' + bar + '&limit=300'));
-      const data = rows.map((r) => ({ open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5], timestamp: new Date(+r[0]).toISOString() }));
-      if (!data.length) throw err('tool_error', 'empty');
-      return { payload: 'OKX ' + JSON.stringify({ instrument_name: sym + '_USDT', timeframe: i.timeframe, data }) };
+      const rows = await cached('oc:' + inst + bar, 60000, false, () => okx('/market/candles?instId=' + encodeURIComponent(inst) + '&bar=' + bar + '&limit=300'));
+      if (!rows.length) throw err('tool_error', 'empty');
+      return { payload: 'OKX ' + JSON.stringify({ instrument_name: name, timeframe: i.timeframe, data: mapRows(rows) }) };
+    }
+    if (tool === 'get_history') {
+      const key = 'hist:' + inst, st = ls.get(key);
+      let all;
+      if (st && Date.now() - st.t < 12 * 3600000 && st.v && st.v.length > 300) all = st.v;
+      else {
+        let rows = await cached('oc:' + inst + '1Dutc', 60000, false, () => okx('/market/candles?instId=' + encodeURIComponent(inst) + '&bar=1Dutc&limit=300'));
+        all = rows.slice();
+        const target = (i.years || 5) * 365 + 5;
+        let oldest = +all[all.length - 1][0];
+        try {
+          while (all.length < target) {
+            await sleep(140);
+            const page = await okx('/market/history-candles?instId=' + encodeURIComponent(inst) + '&bar=1Dutc&after=' + oldest + '&limit=100');
+            if (!page.length) break;
+            all = all.concat(page); oldest = +page[page.length - 1][0];
+          }
+        } catch (e) { if (all.length <= 300) throw e; }
+        ls.set(key, { t: Date.now(), v: all.map((r) => r.slice(0, 9)) });
+      }
+      return { payload: 'OKX ' + JSON.stringify({ instrument_name: name, timeframe: '1D', data: mapRows(all) }) };
     }
     if (tool === 'get_tickers') {
       const sym = String(i.instrument_name || '').replace('USD-PERP', '').toUpperCase();
@@ -431,6 +455,7 @@ header button{white-space:nowrap}
     invalidate: async () => {},
     callTool: async (server, tool, input) => (server === 'CoinGecko' ? coinGecko(tool, input || {}) : exchange(tool, input || {}))
   };
+  window.SW_EXTRA = true;
   window.claude = { use: async (n) => (n === 'mcp' ? mcp : null) };
 })();
 </script>
@@ -532,7 +557,7 @@ header button{white-space:nowrap}
     const d = j && Array.isArray(j.data) ? j.data : null;
     if (!d) return null;
     const cs = d.map((x) => ({
-      t: Date.parse(x.timestamp), o: +x.open, h: +x.high, l: +x.low, c: +x.close, v: +x.volume
+      t: Date.parse(x.timestamp), o: +x.open, h: +x.high, l: +x.low, c: +x.close, v: +x.volume, k: x.confirm == null ? null : +x.confirm
     })).filter((x) => isFinite(x.t) && isFinite(x.c) && isFinite(x.h) && isFinite(x.l));
     cs.sort((a, b) => a.t - b.t);
     return cs;
@@ -1102,6 +1127,8 @@ header button{white-space:nowrap}
   const TYPE_FA = { pullback: 'پولبک', retest: 'ریتست', sweep: 'سوییپ', range: 'رنج' };
   const WST = { '-1': 'نزولی', '0': 'خنثی', '1': 'صعودی' };
   const TIPS = {
+    conf: 'این ستاپ حتی با حذف کندل‌های در حال تشکیل (امروز و 4 ساعته‌ی جاری) هم پیدا می‌شود، پس به بسته‌شدن کندل وابسته نیست.',
+    prov: 'این ستاپ با کندل‌های در حال تشکیل پیدا شده و بدون آن‌ها دیده نمی‌شود. ممکن است تا بسته‌شدن کندل عوض شود یا از بین برود.',
     atr: 'ATR میانگین دامنه‌ی نوسان روزانه است. فاصله‌ی حد ضرر را با آن می‌سنجیم.',
     rsi: 'RSI شاخص قدرت نسبی است. بالای 70 اشباع خرید و زیر 30 اشباع فروش است.',
     rr: 'نسبت سود احتمالی به زیان احتمالی اگر همه‌ی تارگت‌ها بخورند.',
@@ -1169,7 +1196,7 @@ header button{white-space:nowrap}
 
   async function loadCoin(c) {
     const d = (S.data[c.id] = S.data[c.id] || {});
-    d.status = 'loading'; d.err = null; d.tf = {}; d.tfBusy = {}; render();
+    d.status = 'loading'; d.err = null; d.tf = {}; d.tfBusy = {}; d.hist = null; d.finp = null; d.anF = null; d.futTried = false; render();
     const sym = c.sym.toUpperCase();
     const [rm, rd, rh] = await Promise.allSettled([
       pool(() => call('CoinGecko', 'get-coin-market-chart', { id: c.id, days: '365' })),
@@ -1210,7 +1237,7 @@ header button{white-space:nowrap}
       }
       d.inp = inp;
       try { d.reg = E.regime({ M, D: inp.quality === 'full' ? inp.D : [], now }); } catch (e) { d.reg = null; }
-      d.an = E.analyze(inp);
+      reanalyze(d);
       d.quality = inp.quality;
       if (d.an.error) { d.status = 'error'; d.err = d.an.error; } else { d.status = 'ok'; if (!d.price) d.price = d.an.price; }
     } catch (e) {
@@ -1218,6 +1245,39 @@ header button{white-space:nowrap}
       d.err = e && e.code ? errText(e, 'CoinGecko') : 'داده‌ی کافی برای این ارز پیدا نشد.';
     }
     S.fetchedAt = S.fetchedAt || d.storedAt || Date.now();
+    render();
+    if (d.status === 'ok') { if (S.sel === c.id) loadDeep(c); if (S.mode === 'futures') loadFut(c); }
+  }
+  async function loadDeep(c) {
+    const d = c && S.data[c.id];
+    if (!window.SW_EXTRA || !d || d.status !== 'ok' || d.inp.quality !== 'full' || d.deepBusy || d.hist) return;
+    d.deepBusy = true;
+    try {
+      const r = await call('OKX', 'get_history', { instrument_name: c.sym.toUpperCase() + '_USDT', years: 5 });
+      const raw = E.parseCandles(rawOf(r));
+      const cl = raw ? E.cleanCandles(raw, 86400000, Date.now()) : null;
+      if (cl && cl.cs && cl.cs.length > d.inp.D.length + 30) {
+        d.hist = cl.cs;
+        try { d.reg = E.regime({ M: d.inp.M, D: d.hist, now: Date.now() }); } catch (e) {}
+      }
+    } catch (e) { d.histErr = true; }
+    d.deepBusy = false;
+    if (S.sel === c.id) renderDetail();
+  }
+  async function loadFut(c) {
+    const d = S.data[c.id];
+    if (!window.SW_EXTRA || !d || d.status !== 'ok' || d.futTried || d.inp.quality !== 'full') return;
+    d.futTried = true;
+    try {
+      const sym = c.sym.toUpperCase() + 'USD-PERP', now = Date.now();
+      const [rd, rh] = await Promise.all([pool(() => call('OKX', 'get_candlestick', { instrument_name: sym, timeframe: '1D' })), pool(() => call('OKX', 'get_candlestick', { instrument_name: sym, timeframe: '4h' })).catch(() => null)]);
+      const cD = E.cleanCandles(E.parseCandles(rawOf(rd)), 86400000, now);
+      const cH = rh ? E.cleanCandles(E.parseCandles(rawOf(rh)), 14400000, now) : null;
+      if (!cD || !cD.cs || cD.stale || cD.cs.length < 15) throw new Error('nofut');
+      const H4 = cH && cH.cs && !cH.stale && cH.cs.length >= 20 ? cH.cs : [];
+      d.finp = { quality: 'full', D: cD.cs, H4, M: d.inp.M, price: d.price, cost: S.cost / 100 };
+      reanalyze(d);
+    } catch (e) { d.finp = null; d.anF = null; }
     render();
   }
   async function loadPerp(c) {
@@ -1245,7 +1305,29 @@ header button{white-space:nowrap}
   }
 
   /* ---------- derived ---------- */
-  const setupsFor = (d) => (d && d.an ? d.an.setups.filter((s) => S.mode === 'futures' || s.side === 'long') : []);
+  const useF = (d) => S.mode === 'futures' && d && d.anF;
+  const AN = (d) => (useF(d) ? d.anF : d.an);
+  const ANC = (d) => (useF(d) ? d.anFC : d.anC);
+  const INP = (d) => (useF(d) ? d.finp : d.inp);
+  function closedAn(inp) {
+    if (!inp || inp.quality !== 'full') return null;
+    const now = Date.now(), isOpen = (c, iv) => c && (c.k === 0 || (c.k == null && now - c.t < iv));
+    let D = inp.D, H4 = inp.H4 || [];
+    if (isOpen(D[D.length - 1], 86400000)) D = D.slice(0, -1);
+    if (H4.length && isOpen(H4[H4.length - 1], 14400000)) H4 = H4.slice(0, -1);
+    try { const r = E.analyze({ ...inp, D, H4 }); return r && !r.error ? r : null; } catch (e) { return null; }
+  }
+  function reanalyze(d) {
+    if (d.inp) { d.inp.cost = S.cost / 100; d.an = E.analyze(d.inp); d.anC = closedAn(d.inp); }
+    if (d.finp) { d.finp.cost = S.cost / 100; try { d.anF = E.analyze(d.finp); if (d.anF.error) d.anF = null; d.anFC = d.anF ? closedAn(d.finp) : null; } catch (e) { d.anF = null; } }
+  }
+  const setupsFor = (d) => {
+    const a = d && d.an ? AN(d) : null; if (!a) return [];
+    const ac = ANC(d), cl = ac ? ac.setups : null;
+    const l = a.setups.filter((s) => S.mode === 'futures' || s.side === 'long');
+    l.forEach((s) => { s.conf = cl ? cl.some((x) => x.side === s.side && x.type === s.type) : null; });
+    return l;
+  };
   const sizing = (s) => E.sizeSetup(s, { capital: S.capital, riskPct: S.risk, maxLev: S.lev, mode: S.mode, cost: S.cost / 100 });
   const qty = (q) => (q >= 100 ? q.toFixed(1) : q >= 1 ? q.toFixed(3) : q.toPrecision(3));
   const usd = (v) => v.toLocaleString('en-US', { maximumFractionDigits: v >= 100 ? 0 : 1 });
@@ -1297,7 +1379,7 @@ header button{white-space:nowrap}
   const AVC = { BTC: '#f7931a', ETH: '#627eea', SOL: '#14141f', XRP: '#23292f', PUMP: '#19b88a' };
   const avatar = (sym, lg) => '<span class="av' + (lg ? ' lg' : '') + '" style="background:' + (AVC[sym] || 'hsl(' + hue(sym) + ' 55% 46%)') + '"><bdi>' + esc(String(sym).slice(0, 1).toUpperCase()) + '</bdi></span>';
   function spark(d) {
-    const cs = d && d.an && d.an.candles ? d.an.candles.slice(-30).map((x) => x.c) : [];
+    const cs = d && d.an && AN(d).candles ? AN(d).candles.slice(-30).map((x) => x.c) : [];
     if (cs.length < 5) return '<span class="spark"></span>';
     const lo = Math.min(...cs), hi = Math.max(...cs), W = 62, H = 26, st = W / (cs.length - 1);
     const pts = cs.map((v, i) => (i * st).toFixed(1) + ',' + (hi === lo ? H / 2 : (2 + (hi - v) / (hi - lo) * (H - 4))).toFixed(1));
@@ -1319,10 +1401,10 @@ header button{white-space:nowrap}
       else if (d.status === 'error') tag = '<span class="bad">' + esc(d.err || 'خطا') + '</span>';
       else {
         const s = bestFor(d);
-        const reg = '<span class="pill">' + esc(BIAS[d.an.bias]) + '</span>';
+        const reg = '<span class="pill">' + esc(BIAS[AN(d).bias]) + '</span>';
         if (s) {
           const st = STATE[s.state];
-          tag = '<span class="pill ' + (s.side === 'long' ? 'long' : 'short') + '">' + (s.side === 'long' ? 'لانگ' : 'شورت') + ' · ' + TYPE_FA[s.type] + ' · ' + N(s.score) + '</span><span class="pill ' + st[0] + '">' + st[1] + '</span>';
+          tag = '<span class="pill ' + (s.side === 'long' ? 'long' : 'short') + '">' + (s.side === 'long' ? 'لانگ' : 'شورت') + ' · ' + TYPE_FA[s.type] + ' · ' + N(s.score) + (s.conf === false ? ' · موقت' : '') + '</span><span class="pill ' + st[0] + '">' + st[1] + '</span>';
         } else tag = reg + '<span class="muted">بدون ستاپ معتبر</span>';
       }
       const chg = d.chg != null ? '<span class="' + (d.chg >= 0 ? 'good' : 'bad') + '">' + N(pct(d.chg / 100, 2)) + '</span>' : '';
@@ -1367,30 +1449,33 @@ header button{white-space:nowrap}
     }
     return out;
   }
-  async function loadTF(c, d, tf) {
+  async function loadTF(c, d, tf, fut) {
     d.tfBusy = d.tfBusy || {};
-    if (d.tfBusy[tf]) return;
-    d.tfBusy[tf] = true;
+    const tk = tf + (fut ? 'F' : '');
+    if (d.tfBusy[tk]) return;
+    d.tfBusy[tk] = true;
     const ms = tf === '1h' ? 3600000 : 14400000;
     try {
-      const r = await pool(() => call('OKX', 'get_candlestick', { instrument_name: c.sym.toUpperCase() + '_USDT', timeframe: tf }));
+      const r = await pool(() => call('OKX', 'get_candlestick', { instrument_name: fut ? c.sym.toUpperCase() + 'USD-PERP' : c.sym.toUpperCase() + '_USDT', timeframe: tf }));
       const raw = E.parseCandles(rawOf(r));
       const cl = raw ? E.cleanCandles(raw, ms, Date.now()) : null;
       if (!cl || !cl.cs || cl.cs.length < 5) throw new Error('empty');
-      d.tf[tf] = { cs: cl.cs, stale: cl.stale, ageH: cl.ageH };
-    } catch (e) { d.tf[tf] = { err: errText(e, 'OKX') }; }
-    d.tfBusy[tf] = false;
+      d.tf[tk] = { cs: cl.cs, stale: cl.stale, ageH: cl.ageH };
+    } catch (e) { d.tf[tk] = { err: errText(e, 'OKX') }; }
+    d.tfBusy[tk] = false;
     if (S.sel === c.id && S.tf === tf) mountChart();
   }
   function getTF(c, d, tf) {
     d.tf = d.tf || {};
-    const inp = d.inp, approx = inp.quality === 'approx';
-    if (tf === '1d') return { cs: inp.D, line: approx };
-    if (tf === '1w') return { cs: toWeekly(inp.D), line: approx };
-    if (d.tf[tf]) return d.tf[tf];
+    const inp = INP(d), fut = inp === d.finp, approx = inp.quality === 'approx';
+    const base = d.hist && d.hist.length > inp.D.length ? d.hist : inp.D;
+    if (tf === '1d') return { cs: base, line: approx };
+    if (tf === '1w') return { cs: toWeekly(base), line: approx };
+    const tk = tf + (fut ? 'F' : '');
+    if (d.tf[tk]) return d.tf[tk];
     if (tf === '4h' && inp.H4 && inp.H4.length >= 20) return { cs: inp.H4 };
     if (approx) return { err: 'برای این ارز فقط داده‌ی تقریبی روزانه داریم و تایم‌فریم کوچک‌تر در دسترس نیست.' };
-    loadTF(c, d, tf);
+    loadTF(c, d, tf, fut);
     return { loading: true };
   }
   function niceTicks(lo, hi, cnt) {
@@ -1408,14 +1493,14 @@ header button{white-space:nowrap}
     box.innerHTML = '';
     if (src.loading || src.err) { box.innerHTML = '<div class="chmsg">' + (src.loading ? 'در حال دریافت کندل‌های ' + esc((TFS.find((x) => x[0] === tf) || [])[1]) + '…' : esc(src.err)) + '</div>'; CH.g = null; return; }
     const cs = src.cs, len = cs.length;
-    const key = c.id + '|' + tf;
+    const key = c.id + '|' + tf + '|' + (INP(d) === d.finp ? 'f' : 's');
     if (CH.key !== key) { CH.key = key; CH.auto = true; CH.n = Math.min(len + 3, tf === '1h' ? 72 : tf === '4h' ? 60 : tf === '1d' ? 45 : 40); CH.i0 = len - CH.n + 3; }
     const W = Math.max(300, box.clientWidth || 700), H = Math.round(Math.max(300, Math.min(440, W * 0.5)));
     box.innerHTML = '<svg id="chsvg" width="' + W + '" height="' + H + '" role="img" aria-label="نمودار شمعی با ناحیه‌ی ورود، حد ضرر و تارگت‌ها"></svg><div class="ohlc" id="ohlc"></div>' +
       (src.stale ? '<div class="chnote">داده‌ی این تایم‌فریم حدود ' + N(Math.round(src.ageH)) + ' ساعت کهنه است.</div>' : '') +
       (tf === '1w' && len < 10 ? '<div class="chnote">تعداد هفته‌ها کم است (' + N(len) + ' هفته).</div>' : '');
     const list = setupsFor(d), s = list[Math.min(S.setupIdx, Math.max(0, list.length - 1))];
-    CH.g = { box, svg: $('#chsvg'), cs, len, W, H, x0: 6, x1: W - 70, y0: 10, yb: H - 26, line: !!src.line, a: d.an, s, tf, c };
+    CH.g = { box, svg: $('#chsvg'), cs, len, W, H, x0: 6, x1: W - 70, y0: 10, yb: H - 26, line: !!src.line, a: AN(d), s, tf, c };
     drawChart();
     bindChart();
   }
@@ -1600,7 +1685,7 @@ header button{white-space:nowrap}
     }
     if (d.status === 'error') { el.innerHTML = '<div class="panel"><div class="empty"><b>' + esc(c.sym) + '</b>: ' + esc(d.err) + '</div></div>'; return; }
     if (d.status !== 'ok') { el.innerHTML = '<div class="panel"><div class="skel">در حال خواندن کندل‌های ' + esc(c.sym) + ' از OKX و CoinGecko…</div></div>'; return; }
-    const a = d.an;
+    const a = AN(d);
     const list = setupsFor(d);
     S.setupIdx = Math.min(S.setupIdx, Math.max(0, list.length - 1));
     const s = list[S.setupIdx];
@@ -1631,7 +1716,7 @@ header button{white-space:nowrap}
     const levelsBody = '<div class="flat"><div class="lvl">' + zrow(a.resists, 'r', 'مقاومت') + zrow(a.supports, 's', 'حمایت') + '</div>' +
       (a.rangeHi && a.rangeLo ? '<dl class="kv"><dt>سقف بازه‌ی اخیر</dt><dd>' + P(a.rangeHi) + '</dd><dt>کف بازه‌ی اخیر</dt><dd>' + P(a.rangeLo) + '</dd></dl>' : '') +
       '<p class="note" style="margin:0">فاصله از قیمت فعلی و تعداد لمس هر ناحیه کنارش آمده است. ناحیه‌ای که بیشتر لمس شده معتبرتر است.</p></div>';
-    const indBody = '<div class="flat"><dl class="kv"><dt>سوگیری کلی</dt><dd>' + esc(BIAS[a.bias]) + '</dd><dt>روند بلندمدت</dt><dd>' + TR[a.macro] + '</dd><dt>ساختار سوئینگ</dt><dd>' + TR[a.struct] + '</dd><dt>EMA روزانه</dt><dd>' + TR[a.emaTrend] + '</dd></dl>' + factsHTML + '</div>';
+    const indBody = '<div class="flat"><dl class="kv"><dt>سوگیری کلی</dt><dd>' + esc(BIAS[a.bias]) + '</dd><dt>روند بلندمدت</dt><dd>' + TR[a.macro] + '</dd><dt>ساختار سوئینگ</dt><dd>' + TR[a.struct] + '</dd><dt>EMA روزانه</dt><dd>' + TR[a.emaTrend] + '</dd><dt>منبع کندل‌های تحلیل</dt><dd>' + (useF(d) ? 'پرپچوال OKX' : S.mode === 'futures' ? 'اسپات' + (window.SW_EXTRA && d.futTried && !d.finp ? ' (پرپ پیدا نشد)' : '') : 'اسپات') + '</dd>' + (d.hist ? '<dt>تاریخچه‌ی روزانه</dt><dd>' + N(d.hist.length) + ' کندل (حدود ' + N((d.hist.length / 365).toFixed(1)) + ' سال)</dd>' : '') + '</dl>' + factsHTML + '</div>';
     const regimeBody = regimeHTML(d).replace('class="panel pad stack"', 'class="flat"');
     const otherBody = tab === 'regime' ? regimeBody : tab === 'levels' ? levelsBody : indBody;
     if (!s) {
@@ -1659,7 +1744,7 @@ header button{white-space:nowrap}
       '<button data-act="setup" data-i="' + i + '" aria-pressed="' + (i === S.setupIdx) + '">' + (q.side === 'long' ? 'لانگ' : 'شورت') + ' · ' + TYPE_FA[q.type] + ' <b>' + N(q.score) + '</b></button>').join('') + '</div>';
     h += '<div class="sbody"><div class="col">';
     h += '<div><div class="summary"><span class="pill ' + (s.side === 'long' ? 'long' : 'short') + '">' + esc(s.sideFa) + '</span><span class="pill ' + st[0] + '">' + st[1] + '</span>' +
-      (s.counter ? '<span class="pill warnp">خلاف روند: ریسک نصف</span>' : '') + (s.approx ? '<span class="pill warnp">امتیاز سقف 70</span>' : '') + (s.widened ? '<span class="pill warnp">حد ضرر به 1 ATR گسترده شد</span>' : '') + (s.touched ? '<span class="pill warnp">امروز به ناحیه رسید و برگشت</span>' : '') + '</div>' +
+      (s.conf === true ? '<span class="pill long">' + tip('قطعی · کندل بسته', 'conf') + '</span>' : s.conf === false ? '<span class="pill warnp">' + tip('موقت · وابسته به کندل جاری', 'prov') + '</span>' : '') + (s.counter ? '<span class="pill warnp">خلاف روند: ریسک نصف</span>' : '') + (s.approx ? '<span class="pill warnp">امتیاز سقف 70</span>' : '') + (s.widened ? '<span class="pill warnp">حد ضرر به 1 ATR گسترده شد</span>' : '') + (s.touched ? '<span class="pill warnp">امروز به ناحیه رسید و برگشت</span>' : '') + '</div>' +
       '<p style="margin:8px 0 0;font-weight:600">' + esc(s.title) + '</p>' +
       (s.touched ? '<div class="box warnb" style="margin-top:8px">امروز قیمت به این ناحیه رسیده و برگشته است. اگر سفارش لیمیت گذاشته بودی احتمالاً پر شده؛ ورود دیرهنگام در قیمت فعلی را دنبال نکن.</div>' : '') +
       (s.state === 'watch' ? '<p class="note" style="margin:2px 0 0">قیمت ' + N((s.distPct * 100).toFixed(1) + '%') + ' از ناحیه فاصله دارد' + (s.far ? ' (فاصله زیاد؛ فقط برای رصد)' : '') + '. سفارش لیمیت بگذار یا منتظر رسیدن بمان.</p>' : '') + '</div>';
@@ -1760,8 +1845,8 @@ header button{white-space:nowrap}
     else if (act === 'filter') { S.filter = b.dataset.v; renderScan(); }
     else if (act === 'toggle-add') { const sb = $('#searchbox'); sb.hidden = !sb.hidden; if (!sb.hidden) $('#q').focus(); else showResults(null); }
     else if (act === 'theme') { const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); const nx = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = nx; store.set('sw.theme', nx); }
-    else if (act === 'mode') { S.mode = b.dataset.v; store.set('sw.mode', S.mode); S.setupIdx = 0; S.copyText = null; render(); }
-    else if (act === 'pick') { S.sel = b.dataset.id; store.set('sw.sel', S.sel); S.setupIdx = 0; S.copyText = null; render(); if (matchMedia('(max-width:860px)').matches) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else if (act === 'mode') { S.mode = b.dataset.v; store.set('sw.mode', S.mode); S.setupIdx = 0; S.copyText = null; render(); if (S.mode === 'futures') coins().forEach((c) => loadFut(c)); }
+    else if (act === 'pick') { S.sel = b.dataset.id; store.set('sw.sel', S.sel); S.setupIdx = 0; S.copyText = null; render(); loadDeep(coins().find((x) => x.id === S.sel)); if (matchMedia('(max-width:860px)').matches) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (act === 'setup') { S.setupIdx = +b.dataset.i; S.copyText = null; renderDetail(); }
     else if (act === 'remove') { S.extra = S.extra.filter((c) => c.id !== b.dataset.id); store.set('sw.extra', S.extra); if (S.sel === b.dataset.id) S.sel = 'bitcoin'; render(); }
     else if (act === 'add') {
@@ -1797,7 +1882,7 @@ header button{white-space:nowrap}
       const v = +t.value;
       if (t.value !== '' && v >= 0 && v <= 1) {
         S.cost = v; store.set('sw.cost', v); renderSum();
-        Object.values(S.data).forEach((d) => { if (d.inp) { d.inp.cost = v / 100; try { d.an = E.analyze(d.inp); } catch (e) {} } });
+        Object.values(S.data).forEach((d) => { if (d.inp) { try { reanalyze(d); } catch (e) {} } });
         render();
       }
     }
