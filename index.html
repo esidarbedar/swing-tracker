@@ -267,6 +267,38 @@ header button{white-space:nowrap}
 .chartbox .ohlc{position:absolute;top:10px;left:14px;font-size:12px;color:var(--muted);pointer-events:none;background:var(--surface);opacity:.92;padding:0 6px;border-radius:6px;white-space:pre}
 .chmsg{display:grid;place-items:center;min-height:300px;color:var(--muted);text-align:center;padding:20px;direction:rtl}
 .chnote{position:absolute;bottom:34px;left:14px;font-size:12px;color:var(--warn);background:var(--warn-bg);padding:0 8px;border-radius:6px;direction:rtl}
+
+.setupbar button{flex-direction:column;align-items:flex-start;gap:0;line-height:1.5;padding:8px 14px}
+.setupbar button span{display:inline}
+.setupbar button b{margin-inline-start:6px}
+.setupbar button{display:grid;grid-template-columns:auto auto;column-gap:4px;justify-items:start}
+.setupbar button small{grid-column:1 / -1;font-weight:400;color:var(--muted);font-size:12px}
+.setupbar button[aria-pressed="true"] small{color:var(--accent)}
+.setupnote{margin:10px 16px 0}
+.actcard{margin:16px 20px 0;padding:18px 20px;border-radius:16px;border:1px solid var(--line);border-inline-start:4px solid var(--accent);background:var(--surface2)}
+.actcard.good{background:var(--good-bg);border-inline-start-color:var(--good)}
+.actcard.warn{background:var(--warn-bg);border-inline-start-color:var(--warn)}
+.actcard.bad{background:var(--bad-bg);border-inline-start-color:var(--bad)}
+.actcard.info{background:var(--accent-soft);border-inline-start-color:var(--accent)}
+.achd{display:flex;align-items:center;gap:14px}
+.achd>div{flex:1;min-width:0}
+.aico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:700;background:rgba(0,0,0,.07);flex:none}
+.actcard.good .aico,.actcard.good .atitle{color:var(--good)}
+.actcard.warn .aico,.actcard.warn .atitle,.actcard.warn .akick{color:var(--warn)}
+.actcard.bad .aico,.actcard.bad .atitle{color:var(--bad)}
+.actcard.info .aico,.actcard.info .atitle{color:var(--accent)}
+.akick{font-size:13px;color:var(--muted)}
+.atitle{font-size:22px;font-weight:700;line-height:1.4}
+.adesc{margin:12px 0 0}
+.arows{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(0,0,0,.1);font-size:14px}
+.arows dt{font-weight:700}.arows dd{margin:0}
+.chk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 20px 0}
+.chk3>div{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border-radius:12px;background:var(--surface2);color:var(--muted);font-size:13.5px}
+.chk3>div b{font-weight:700;color:var(--muted)}
+.chk3>div.on{background:var(--good-bg)}.chk3>div.on b{color:var(--good)}
+.chk3>div span{color:var(--ink)}
+.chknote{margin:10px 20px 0}
+@media (max-width:600px){.chk3{grid-template-columns:minmax(0,1fr)}.actcard{margin-inline:14px}.chk3,.chknote{margin-inline:14px}.achd .btn{display:none}}
 </style>
 
 <div class="topbar"><div class="topin">
@@ -1741,13 +1773,30 @@ header button{white-space:nowrap}
     const dpct = (v) => pct((v - em) / em, 1);
     if (tab !== 'setup') { h += wrapP(otherBody); el.innerHTML = h; return; }
     h += '<div class="panel">' + bar + '<div class="setupbar" role="group" aria-label="ستاپ‌ها">' + list.map((q, i) =>
-      '<button data-act="setup" data-i="' + i + '" aria-pressed="' + (i === S.setupIdx) + '">' + (q.side === 'long' ? 'لانگ' : 'شورت') + ' · ' + TYPE_FA[q.type] + ' <b>' + N(q.score) + '</b></button>').join('') + '</div>';
+      '<button data-act="setup" data-i="' + i + '" aria-pressed="' + (i === S.setupIdx) + '"><span>' + (q.side === 'long' ? 'لانگ' : 'شورت') + ' · ' + TYPE_FA[q.type] + '</span><b>' + N(q.score) + '</b><small>' + (i === 0 ? 'اصلی' : 'جایگزین') + ' · ' + (q.state === 'zone' || q.state === 'ready' ? 'داخل ناحیه' : N((q.distPct * 100).toFixed(0) + '%') + (q.side === 'long' ? ' پایین‌تر' : ' بالاتر')) + '</small></button>').join('') + '</div>' +
+      (list.length > 1 ? '<p class="note setupnote">این‌ها ستاپ‌های جایگزین‌اند و هرکدام ناحیه‌ی ورود جدا دارد، نه توصیه‌ی هم‌زمان. فقط یکی را انتخاب کن؛ پیش‌فرض ستاپ اصلی (بالاترین امتیاز) است.</p>' : '');
+    {
+      const need = 65, low = s.score < need;
+      const A = {
+        ready: ['good', '✓', 'وارد شوید', 'قیمت در ناحیه است و امتیاز و تأییدیه‌ها کافی‌اند. سفارش را طبق پارامترهای پایین بگذار.'],
+        zone: low ? ['warn', 'Ⅱ', 'صبر کنید', 'قیمت در ناحیه است، اما امتیاز ' + N(s.score) + ' از حداقل ' + N(need) + ' پایین‌تر است. بعد از بسته‌شدن کندل 4 ساعته دکمه‌ی بروزرسانی را بزن. اگر امتیاز به ' + N(need) + ' رسید، شرط الگو را دوباره بررسی کن.']
+          : ['warn', 'Ⅱ', 'منتظر تأیید باشید', 'قیمت در ناحیه است ولی تأییدیه‌ی کندلی کامل نشده. تا بسته‌شدن کندل 4 ساعته با ورود کامل صبر کن.'],
+        watch: ['info', '…', 'منتظر رسیدن به ناحیه', 'قیمت ' + N((s.distPct * 100).toFixed(1) + '%') + ' تا ناحیه فاصله دارد' + (s.far ? ' (فاصله زیاد، فقط برای رصد)' : '') + '. سفارش لیمیت بگذار یا منتظر بمان؛ الان وارد نشو.'],
+        breach: ['bad', '✕', 'ستاپ باطل شد', 'قیمت از ناحیه عبور کرده. وارد نشو و منتظر ستاپ جدید بمان.']
+      }[s.state] || ['info', '…', 'در حال بررسی', ''];
+      const nm = ['برگشت RSI', 'کندل برگشتی', 'حجم هم‌جهت'];
+      h += '<div class="actcard ' + A[0] + '"><div class="achd"><span class="aico" aria-hidden="true">' + A[1] + '</span><div><div class="akick">اقدام بعدی · ' + (s.side === 'long' ? 'خرید' : 'فروش') + ' ' + TYPE_FA[s.type] + '</div><div class="atitle">' + A[2] + '</div></div>' +
+        (s.state === 'zone' || s.state === 'watch' ? '<button class="btn" data-act="refresh">بروزرسانی داده</button>' : '') + '</div>' +
+        '<p class="adesc">' + A[3] + '</p><dl class="arows"><dt>شرط الگو</dt><dd>' + esc(s.trigger) + '</dd><dt>شرط ابطال</dt><dd>' + esc(s.invalid) + '</dd></dl></div>' +
+        '<div class="chk3">' + s.checks.slice(0, 3).map((x, k) => '<div class="' + (x.ok ? 'on' : '') + '"><span>' + nm[k] + '</span><b>' + (x.ok ? 'ثبت شد ✓' : 'ثبت نشد') + '</b></div>').join('') + '</div>' +
+        '<p class="note chknote">امتیاز ' + N(s.score) + ' از 100 · حداقل برای بررسی ' + N(need) + ' · این سه تأییدیه بخشی از امتیازند و شرط هر الگو جدا بررسی می‌شود.</p>';
+    }
     h += '<div class="sbody"><div class="col">';
     h += '<div><div class="summary"><span class="pill ' + (s.side === 'long' ? 'long' : 'short') + '">' + esc(s.sideFa) + '</span><span class="pill ' + st[0] + '">' + st[1] + '</span>' +
       (s.conf === true ? '<span class="pill long">' + tip('قطعی · کندل بسته', 'conf') + '</span>' : s.conf === false ? '<span class="pill warnp">' + tip('موقت · وابسته به کندل جاری', 'prov') + '</span>' : '') + (s.counter ? '<span class="pill warnp">خلاف روند: ریسک نصف</span>' : '') + (s.approx ? '<span class="pill warnp">امتیاز سقف 70</span>' : '') + (s.widened ? '<span class="pill warnp">حد ضرر به 1 ATR گسترده شد</span>' : '') + (s.touched ? '<span class="pill warnp">امروز به ناحیه رسید و برگشت</span>' : '') + '</div>' +
       '<p style="margin:8px 0 0;font-weight:600">' + esc(s.title) + '</p>' +
       (s.touched ? '<div class="box warnb" style="margin-top:8px">امروز قیمت به این ناحیه رسیده و برگشته است. اگر سفارش لیمیت گذاشته بودی احتمالاً پر شده؛ ورود دیرهنگام در قیمت فعلی را دنبال نکن.</div>' : '') +
-      (s.state === 'watch' ? '<p class="note" style="margin:2px 0 0">قیمت ' + N((s.distPct * 100).toFixed(1) + '%') + ' از ناحیه فاصله دارد' + (s.far ? ' (فاصله زیاد؛ فقط برای رصد)' : '') + '. سفارش لیمیت بگذار یا منتظر رسیدن بمان.</p>' : '') + '</div>';
+      '</div>';
     h += '<div><h4>پارامترهای ورود و خروج</h4><dl class="kv">' +
       '<dt>نوع ستاپ</dt><dd>' + tip(TYPE_FA[s.type], s.type) + '</dd>' +
       '<dt>ناحیه‌ی ورود</dt><dd>' + P(s.zone[0]) + ' تا ' + P(s.zone[1]) + '</dd>' +
